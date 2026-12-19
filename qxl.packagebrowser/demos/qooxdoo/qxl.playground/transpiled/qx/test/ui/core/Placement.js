@@ -1,0 +1,235 @@
+(function () {
+  var $$dbClassInfo = {
+    "dependsOn": {
+      "qx.Class": {
+        "usage": "dynamic",
+        "require": true
+      },
+      "qx.test.ui.LayoutTestCase": {
+        "require": true
+      },
+      "qx.ui.core.Widget": {},
+      "qx.ui.core.MPlacement": {},
+      "qx.ui.popup.Popup": {},
+      "qx.ui.menu.Menu": {},
+      "qx.event.Idle": {},
+      "qx.event.Registration": {}
+    }
+  };
+  qx.Bootstrap.executePendingDefers($$dbClassInfo);
+  /* ************************************************************************
+  
+     qooxdoo - the new era of web development
+  
+     http://qooxdoo.org
+  
+     Copyright:
+       2004-2010 1&1 Internet AG, Germany, http://www.1und1.de
+  
+     License:
+       MIT: https://opensource.org/licenses/MIT
+       See the LICENSE file in the project's top-level directory for details.
+  
+     Authors:
+       * Martin Wittemann (martinwittemann)
+  
+  ************************************************************************ */
+  qx.Class.define("qx.test.ui.core.Placement", {
+    extend: qx.test.ui.LayoutTestCase,
+    members: {
+      __P_291_0: null,
+      setUp: function setUp() {
+        this.__P_291_0 = new qx.ui.core.Widget().set({
+          backgroundColor: "red",
+          width: 100,
+          height: 300
+        });
+        this.getRoot().add(this.__P_291_0, {
+          left: 150
+        });
+
+        // set the always visible element
+        qx.ui.core.MPlacement.setVisibleElement(this.__P_291_0);
+      },
+      tearDown: function tearDown() {
+        qx.test.ui.core.Placement.superclass.prototype.tearDown.call(this);
+        qx.ui.core.MPlacement.setVisibleElement(null);
+        this.__P_291_0.destroy();
+      },
+      __P_291_1: function __P_291_1(w) {
+        // force an addition to the dom!
+        w.show();
+        w.hide();
+        // modify the placed widget
+        w.setWidth(100);
+        w.setVisibility("visible");
+        // render the widgets
+        this.flush();
+
+        // move and flush
+        w.moveTo(100, 0);
+        this.flush();
+
+        // the right position of the widget should be left of the nogo
+        var bounds = w.getBounds();
+        var right = bounds.left + bounds.width;
+        this.assertEquals(150, right);
+        this.assertEquals(50, bounds.left);
+      },
+      testVisibleWithPopoup: function testVisibleWithPopoup() {
+        var w = new qx.ui.popup.Popup();
+        this.__P_291_1(w);
+        w.destroy();
+      },
+      testVisibleWithMenu: function testVisibleWithMenu() {
+        var w = new qx.ui.menu.Menu();
+        this.__P_291_1(w);
+        w.destroy();
+      },
+      __P_291_2: function __P_291_2(w) {
+        // force an addition to the dom!
+        w.show();
+        w.hide();
+        // modify the placed widget
+        w.setWidth(200);
+        w.setVisibility("visible");
+        // render the widgets
+        this.flush();
+
+        // move and flush
+        w.moveTo(100, 0);
+        this.flush();
+
+        // The widget should be moved to the left border of the screen and still
+        // overlap the visible item
+        var bounds = w.getBounds();
+        var right = bounds.left + bounds.width;
+        this.assertEquals(200, right);
+        this.assertEquals(0, bounds.left);
+      },
+      testVisibleWithPopoupTooBig: function testVisibleWithPopoupTooBig() {
+        var w = new qx.ui.popup.Popup();
+        this.__P_291_2(w);
+        w.destroy();
+      },
+      testVisibleWithMenuTooBig: function testVisibleWithMenuTooBig() {
+        var w = new qx.ui.menu.Menu();
+        this.__P_291_2(w);
+        w.destroy();
+      },
+      __P_291_3: function __P_291_3(w) {
+        // force an addition to the dom!
+        w.show();
+        w.hide();
+        this.__P_291_0.setLayoutProperties({
+          top: 100
+        });
+
+        // modify the placed widget
+        w.setWidth(100);
+        w.setVisibility("visible");
+        // render the widgets
+        this.flush();
+
+        // move and flush
+        w.moveTo(100, 0);
+        this.flush();
+
+        // Positions should be as set
+        var bounds = w.getBounds();
+        var right = bounds.left + bounds.width;
+        this.assertEquals(200, right);
+        this.assertEquals(100, bounds.left);
+      },
+      testVisibleWithPopoupAbove: function testVisibleWithPopoupAbove() {
+        var w = new qx.ui.popup.Popup();
+        this.__P_291_3(w);
+        w.destroy();
+      },
+      testVisibleWithMenuAbove: function testVisibleWithMenuAbove() {
+        var w = new qx.ui.menu.Menu();
+        this.__P_291_3(w);
+        w.destroy();
+      },
+      __P_291_4: function __P_291_4(w) {
+        // force an addition to the dom!
+        w.show();
+        w.hide();
+        // modify the placed widget
+        w.setWidth(100);
+        w.setVisibility("visible");
+        // render the widgets
+        this.flush();
+
+        // move and flush
+        w.moveTo(100, 400);
+        this.flush();
+
+        // Positions should be as set
+        var bounds = w.getBounds();
+        var right = bounds.left + bounds.width;
+        this.assertEquals(200, right);
+        this.assertEquals(100, bounds.left);
+      },
+      testVisibleWithPopoupBelow: function testVisibleWithPopoupBelow() {
+        var w = new qx.ui.popup.Popup();
+        this.__P_291_4(w);
+        w.destroy();
+      },
+      testVisibleWithMenuBelow: function testVisibleWithMenuBelow() {
+        var w = new qx.ui.menu.Menu();
+        this.__P_291_4(w);
+        w.destroy();
+      },
+      testPlaceToDisposedWidgetReturnsFalse: function testPlaceToDisposedWidgetReturnsFalse() {
+        var target = new qx.ui.core.Widget();
+        this.getRoot().add(target, {
+          left: 10,
+          top: 10
+        });
+        this.flush();
+        target.destroy();
+        this.flush();
+
+        // getContentLocation() on a disposed target would throw on its null
+        // content element; placeToWidget must bail and report failure instead.
+        var popup = new qx.ui.popup.Popup();
+        this.assertFalse(popup.placeToWidget(target));
+        popup.destroy();
+      },
+      testLiveUpdateStopsWhenTargetDisposed: function testLiveUpdateStopsWhenTargetDisposed() {
+        var target = new qx.ui.core.Widget();
+        this.getRoot().add(target, {
+          left: 10,
+          top: 10
+        });
+        this.flush();
+        var idle = qx.event.Idle.getInstance();
+        var mgr = qx.event.Registration.getManager(idle);
+        var intervalListeners = function intervalListeners() {
+          return (mgr.getListeners(idle, "interval", false) || []).length;
+        };
+        var baseline = intervalListeners();
+        var popup = new qx.ui.popup.Popup();
+        popup.show();
+        popup.placeToWidget(target, true);
+        this.flush();
+
+        // The liveupdate placement subscribes to the global idle interval.
+        this.assertEquals(baseline + 1, intervalListeners());
+
+        // Closing the target's container disposes it while the popup lives on.
+        target.destroy();
+        this.flush();
+
+        // The leaked idle listener used to re-place against the disposed target
+        // every tick (throwing on its null content element); the next tick must
+        // now release that listener instead, dropping back to the baseline.
+        idle.fireEvent("interval");
+        this.assertEquals(baseline, intervalListeners());
+        popup.destroy();
+      }
+    }
+  });
+  qx.test.ui.core.Placement.$$dbClassInfo = $$dbClassInfo;
+})();
